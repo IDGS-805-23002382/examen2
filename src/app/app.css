@@ -1,0 +1,39 @@
+/* ============ IMÁGENES EN TARJETAS ============ */
+.product-image-placeholder {
+    height: 250px;
+    background: #1a1a1a;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    position: relative;
+    overflow: hidden;
+}
+
+.product-img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    transition: transform 0.3s ease;
+}
+
+.product-featured-card:hover .product-img {
+    transform: scale(1.05);
+}
+
+.product-emoji {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 100%;
+    height: 100%;
+    font-size: 4rem;
+}
+
+/* ============ IMÁGENES EN TABLA ============ */
+.table-img {
+    width: 50px;
+    height: 50px;
+    object-fit: cover;
+    border-radius: 8px;
+    border: 1px solid var(--border-light);
+}

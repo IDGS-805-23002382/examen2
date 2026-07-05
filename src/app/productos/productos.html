@@ -1,0 +1,273 @@
+<!-- ================= HEADER ================= -->
+<header class="header">
+    <div class="header-container">
+
+        <a routerLink="/" class="logo-container">
+            <div class="logo-img">
+                <img src="assets/logo.png" alt="BloomFit Logo">
+            </div>
+
+            <div class="logo-text">
+                <h1>BLOOMFIT</h1>
+                <span>Ropa Deportiva</span>
+            </div>
+        </a>
+
+        <nav class="nav-menu">
+            <a routerLink="/" class="nav-link">Inicio</a>
+            <a routerLink="/productos" class="nav-link active">Productos</a>
+            <a routerLink="/admin" class="nav-link">Administración</a>
+            <a href="#contacto" class="nav-link">Contacto</a>
+        </nav>
+
+    </div>
+</header>
+
+<!-- ================= MAIN ================= -->
+<main class="main-content">
+
+    <section class="productos-section">
+
+        <!-- ================= TITULO ================= -->
+        <div class="section-header">
+            <h2 class="section-title">CATÁLOGO DE PRODUCTOS</h2>
+            <p class="section-subtitle">{{ productosFiltrados().length }} productos disponibles</p>
+        </div>
+
+        <!-- ================= FILTROS ================= -->
+        <div class="filters-container">
+
+            <!-- ================= BUSCADOR ================= -->
+            <div class="search-box">
+
+                <svg class="search-icon"
+                    width="20"
+                    height="20"
+                    viewBox="0 0 24 24"
+                    fill="none"
+                    stroke="currentColor"
+                    stroke-width="2">
+
+                    <circle cx="11" cy="11" r="8"></circle>
+                    <path d="M21 21l-4.35-4.35"></path>
+
+                </svg>
+
+                <input
+                    class="search-input"
+                    type="text"
+                    placeholder="Buscar producto..."
+                    [ngModel]="terminoBusqueda()"
+                    (ngModelChange)="terminoBusqueda.set($event)"
+                    (input)="filtrarProductos()">
+
+                @if (terminoBusqueda()) {
+
+                    <button
+                        class="search-clear"
+                        (click)="limpiarBusqueda()">
+
+                        ✕
+
+                    </button>
+
+                }
+
+            </div>
+
+            <!-- ================= CATEGORÍAS ================= -->
+            <div class="category-filters">
+
+                <button
+                    class="category-btn"
+                    [class.active]="categoriaSeleccionada() === null"
+                    (click)="filtrarPorCategoria(null)">
+
+                    Todos
+
+                </button>
+
+                @for (cat of listaCategorias(); track cat.idCategoria) {
+
+                    <button
+                        class="category-btn"
+                        [class.active]="categoriaSeleccionada() === cat.idCategoria"
+                        (click)="filtrarPorCategoria(cat.idCategoria)">
+
+                        {{ cat.nombre }}
+
+                    </button>
+
+                }
+
+            </div>
+
+        </div>
+
+        <!-- ================= LOADING ================= -->
+        @if (isLoading()) {
+
+            <div class="loading-state">
+
+                <div class="spinner"></div>
+
+                <p>Cargando productos...</p>
+
+            </div>
+
+        }
+
+        <!-- ================= ERROR ================= -->
+        @if (errorMessage()) {
+
+            <div class="error-state">
+
+                <h3>Error</h3>
+
+                <p>{{ errorMessage() }}</p>
+
+                <button
+                    class="btn-primary"
+                    (click)="cargarDatos()">
+
+                    Reintentar
+
+                </button>
+
+            </div>
+
+        }
+
+        <!-- ================= SIN RESULTADOS ================= -->
+        @if (!isLoading() && productosFiltrados().length === 0 && !errorMessage()) {
+
+            <div class="empty-state">
+
+                <div class="empty-icon">🔍</div>
+
+                <h3>No se encontraron productos</h3>
+
+                <p>Intenta buscar otro nombre o categoría.</p>
+
+                <button
+                    class="btn-primary"
+                    (click)="limpiarFiltros()">
+
+                    Mostrar todos
+
+                </button>
+
+            </div>
+
+        }
+
+        <!-- ================= GALERÍA DE PRODUCTOS ================= -->
+        @if (!isLoading() && productosFiltrados().length > 0) {
+
+            <div class="products-grid">
+
+                @for (ropa of productosFiltrados(); track ropa.idRopa) {
+
+                    <div class="product-card">
+
+                        <div class="product-image">
+
+                            @if (ropa.imagen) {
+
+                                <img 
+                                    class="product-img"
+                                    [src]="ropa.imagen" 
+                                    [alt]="ropa.nombre"
+                                    (error)="onImageError($event)">
+
+                            } @else {
+
+                                <div class="product-emoji">👕</div>
+
+                            }
+
+                            @if (ropa.idCategoria !== null) {
+
+                                <span class="product-category-tag">
+
+                                    {{ getNombreCategoria(ropa.idCategoria) }}
+
+                                </span>
+
+                            }
+
+                        </div>
+
+                        <div class="product-info">
+
+                            <h3 class="product-name">
+
+                                {{ ropa.nombre }}
+
+                            </h3>
+
+                            <p class="product-description">
+
+                                {{ ropa.descripcion }}
+
+                            </p>
+
+                            <div class="product-footer">
+
+                                <span class="product-price">
+
+                                    ${{ ropa.precio }}
+
+                                </span>
+
+                                <button
+                                    class="btn-add-cart"
+                                    type="button"
+                                    title="Agregar al carrito">
+
+                                    +
+
+                                </button>
+
+                            </div>
+
+                        </div>
+
+                    </div>
+
+                }
+
+            </div>
+
+        }
+
+    </section>
+
+</main>
+
+<!-- ================= FOOTER ================= -->
+<footer class="footer">
+    <div class="footer-container">
+        <div class="footer-brand">
+            <h3>BLOOMFIT</h3>
+            <p>Ropa deportiva para un estilo de vida activo</p>
+        </div>
+        <div class="footer-links">
+            <div class="footer-column">
+                <h4>Enlaces rápidos</h4>
+                <a routerLink="/">Inicio</a>
+                <a routerLink="/productos">Productos</a>
+                <a routerLink="/admin">Administración</a>
+            </div>
+            <div class="footer-column">
+                <h4>Contacto</h4>
+                <p>Email: info@bloomfit.com</p>
+                <p>Tel: +123 456 7890</p>
+                <p>© 2024 BloomFit</p>
+            </div>
+        </div>
+    </div>
+    <div class="footer-bottom">
+        <p>Todos los derechos reservados</p>
+    </div>
+</footer>
